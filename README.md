@@ -1,35 +1,42 @@
-# Codex Dev Workflow
+# Development Workflow for Codex and Claude Code
 
-A reusable set of Codex agents and skills for building and maintaining software. Use the full workstream to coordinate a feature, or invoke one role or skill for a focused assignment. The definitions work with your project's own stack, commands, and release process.
+A reusable set of agents and skills for building and maintaining software with Codex or Claude Code. Use the full workstream to coordinate a feature, or invoke one role or skill for a focused assignment. The definitions work with your project's stack, commands, and release process.
 
 ## Install in a project
 
-Use a current Codex client that supports custom agents and skills. The installer uses Python 3.7 or later and the standard library.
+Use a current client that supports project agents and skills. Run the installer from this repository with Python 3.7 or later.
 
 ```sh
-python3 /path/to/codex-dev-workflow/install.py --dry-run /path/to/your-project
-python3 /path/to/codex-dev-workflow/install.py /path/to/your-project
+python3 install.py --client both --dry-run /path/to/your-project
+python3 install.py --client both /path/to/your-project
 ```
 
-The installer adds agent TOML files under `.codex/agents/` and skill manifests under `.agents/skills/`. It skips identical files and reports conflicts before copying. You can also copy the manifests to those directories manually. Commit the installed definitions to share them with project collaborators.
+Use `--client claude` or `--client codex` for a single client. Omitting `--client` selects Codex. The installer skips identical files and reports conflicts before copying. You can also copy the directories below into your project manually and commit them to share with collaborators.
 
-Start a new Codex session from the target project. In your project's `AGENTS.md`, document the build and test commands, where requirements live if applicable, and any rules for releases or test environments. Codex uses those instructions alongside the installed definitions.
+| Client | Agent directory | Skill directory |
+| --- | --- | --- |
+| Codex | `.codex/agents/` | `.agents/skills/` |
+| Claude Code | `.claude/agents/` | `.claude/skills/` |
+
+Start a new session from the target project. Document your build and test commands, requirements, and release rules in `AGENTS.md`. If the project uses `CLAUDE.md`, it can import the shared instructions with `@AGENTS.md`. Current Claude Code versions also support loading `AGENTS.md` directly when `CLAUDE.md` and `CLAUDE.local.md` are absent. [Claude Code project instructions](https://code.claude.com/docs/en/memory#agentsmd)
 
 ## Use it
 
-To run a feature workstream, invoke the skill in the main session. The main session coordinates the roles and owns the final result.
+To run a feature workstream, invoke the skill in the main session. That session coordinates the roles and integrates the final result.
 
-```text
-$software-workstream Add CSV export to the reports page. Use independent review and regression testing, and verify the integrated change locally.
-```
+| Client | Example prompt |
+| --- | --- |
+| Codex | `$software-workstream Add CSV export to reports. Run independent review and regression testing locally.` |
+| Claude Code | `/software-workstream Add CSV export to reports. Run independent review and regression testing locally.` |
 
 To request a single role or skill, try one of these prompts.
 
 ```text
 Ask the researcher agent to rank improvements to onboarding using the product docs and current UI.
 Ask the review agent to review this branch against its acceptance criteria.
-$regression-testing Verify the checkout flow on the current branch against the existing test plan.
 ```
+
+To invoke a skill directly, use `$regression-testing` in Codex or `/regression-testing` in Claude Code and describe the flow to verify.
 
 The `orchestrator` agent is also available for a coordination assignment, such as planning a multi-agent handoff. The lead session dispatches specialists directly. Workstreams run in the active Codex session. Deployments require an authorized target and scope.
 
@@ -42,11 +49,20 @@ The `orchestrator` agent is also available for a coordination assignment, such a
 | `developer` | Design, implementation, and focused verification | `$software-design`, `$implement-change`, `$developer-testing` |
 | `testing` | Independent verification | `$regression-testing`, `$performance-testing`, `$defensive-review` |
 | `review` | Independent specification and change review | `$review-requirements` |
-| `project_manager` | Dependencies, decisions, and delivery evidence | Uses the workstream record when available |
+| `project_manager` (Codex), `project-manager` (Claude Code) | Dependencies, decisions, and delivery evidence | Uses the workstream record when available |
 | `deployment` | Releases and recovery | `$release-operations` |
 | `researcher` | Evidence-based improvement proposals | `$software-research` |
 
-The definitions use Codex's native project-scoped discovery. [Custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Skills](https://learn.chatgpt.com/docs/build-skills)
+Both clients use native project-scoped discovery. [Codex agents](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Codex skills](https://learn.chatgpt.com/docs/build-skills) · [Claude Code agents](https://code.claude.com/docs/en/sub-agents) · [Claude Code skills](https://code.claude.com/docs/en/skills)
+
+## Maintain the definitions
+
+Edit agent instructions in `.codex/agents/` and skills in `.agents/skills/`. Use Python 3.11 or later to regenerate the native Claude Code files, then commit both sets. The sync command translates skill invocations and agent aliases to Claude Code conventions.
+
+```sh
+python3 sync_claude.py
+python3 sync_claude.py --check
+```
 
 ## License
 

@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
-"""Install project-scoped Codex agents and skills into an existing directory."""
+"""Install project-scoped agents and skills for Codex, Claude Code, or both."""
 
 import argparse
 from pathlib import Path
 import sys
 
 
-def install(source, target, dry_run):
-    manifests = sorted(source.glob(".codex/agents/*.toml"))
-    manifests += sorted(source.glob(".agents/skills/*/SKILL.md"))
+def install(source, target, client, dry_run):
+    manifests = []
+    if client in ("codex", "both"):
+        manifests.extend(sorted(source.glob(".codex/agents/*.toml")))
+        manifests.extend(sorted(source.glob(".agents/skills/*/SKILL.md")))
+    if client in ("claude", "both"):
+        manifests.extend(sorted(source.glob(".claude/agents/*.md")))
+        manifests.extend(sorted(source.glob(".claude/skills/*/SKILL.md")))
     plan = []
     conflicts = set()
 
@@ -50,13 +55,17 @@ def install(source, target, dry_run):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path, help="existing project directory")
+    parser.add_argument(
+        "--client", choices=("codex", "claude", "both"), default="codex",
+        help="client to install for (default: codex)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="preview installation")
     args = parser.parse_args()
     target = args.target.resolve()
     if not target.is_dir():
         parser.error("target must be an existing directory")
     try:
-        return install(Path(__file__).resolve().parent, target, args.dry_run)
+        return install(Path(__file__).resolve().parent, target, args.client, args.dry_run)
     except OSError as error:
         print("Installation failed: {}".format(error), file=sys.stderr)
         return 1
