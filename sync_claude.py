@@ -5,7 +5,11 @@ import argparse
 import json
 from pathlib import Path
 import re
-import tomllib
+
+try:
+    import tomllib
+except ImportError:  # Python < 3.11: pip install tomli
+    import tomli as tomllib
 
 
 def main():
@@ -31,21 +35,26 @@ def main():
             name, description, instructions.strip()
         )
 
-    for path in sorted(root.glob(".agents/skills/*/SKILL.md")):
-        content = path.read_text(encoding="utf-8")
-        for codex_name, claude_name in aliases.items():
-            content = content.replace("`{}`".format(codex_name), "`{}`".format(claude_name))
-        generated[root / ".claude" / "skills" / path.parent.name / path.name] = content
+    skills = root / ".agents" / "skills"
+    for path in sorted(p for p in skills.rglob("*") if p.is_file()):
+        relative = path.relative_to(skills)
+        if path.suffix == ".md":
+            content = path.read_text(encoding="utf-8")
+            for codex_name, claude_name in aliases.items():
+                content = content.replace("`{}`".format(codex_name), "`{}`".format(claude_name))
+        else:
+            content = path.read_bytes()
+        generated[root / ".claude" / "skills" / relative] = content
 
     existing = set(root.glob(".claude/agents/*.md"))
-    existing.update(root.glob(".claude/skills/*/SKILL.md"))
+    existing.update(p for p in (root / ".claude" / "skills").rglob("*") if p.is_file())
     stale = sorted(existing - generated.keys())
     for path in stale:
         print("Unexpected file: {}".format(path.relative_to(root)))
 
     different = False
     for path, content in generated.items():
-        expected = content.encode("utf-8")
+        expected = content if isinstance(content, bytes) else content.encode("utf-8")
         if path.is_file() and path.read_bytes() == expected:
             continue
         if args.check:

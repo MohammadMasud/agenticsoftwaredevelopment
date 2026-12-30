@@ -10,10 +10,10 @@ def install(source, target, client, dry_run):
     manifests = []
     if client in ("codex", "both"):
         manifests.extend(sorted(source.glob(".codex/agents/*.toml")))
-        manifests.extend(sorted(source.glob(".agents/skills/*/SKILL.md")))
+        manifests.extend(sorted(p for p in (source / ".agents" / "skills").rglob("*") if p.is_file()))
     if client in ("claude", "both"):
         manifests.extend(sorted(source.glob(".claude/agents/*.md")))
-        manifests.extend(sorted(source.glob(".claude/skills/*/SKILL.md")))
+        manifests.extend(sorted(p for p in (source / ".claude" / "skills").rglob("*") if p.is_file()))
     plan = []
     conflicts = set()
 

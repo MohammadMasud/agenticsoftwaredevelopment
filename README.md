@@ -53,11 +53,29 @@ The `orchestrator` agent is also available for a coordination assignment, such a
 | `deployment` | Releases and recovery | `$release-operations` |
 | `researcher` | Evidence-based improvement proposals | `$software-research` |
 
+### What each skill gives the agent
+
+Each skill adds structure the model wouldn't apply on its own: a process, checklists of what is usually missed, decision rules, a fixed hand-off format, and a "done when" bar. Six skills include templates in a `references/` folder:
+
+| Skill | Adds | Templates |
+| --- | --- | --- |
+| `software-workstream` | sizing (small, medium, large), five quality gates, assignment format, escalation rules | workstream record |
+| `write-requirements` | EARS requirement shapes, Given/When/Then criteria, edge checklist, quality rules | requirements document |
+| `review-requirements` | specification and implementation modes, severity scale, criterion-to-evidence table | |
+| `software-design` | design sizing, options comparison, nine-area risk checklist, expand-and-contract migrations | design note, ADR |
+| `implement-change` | baseline first, reproduce defects first, pre-handoff checklist | |
+| `developer-testing` | test-level choice, boundary and error cases, test quality rules | |
+| `regression-testing` | risk-ordered test plan, defect report format, retest rules | |
+| `performance-testing` | one question per test, workload and load models, variability rules | performance test plan |
+| `defensive-review` | attack-surface map, eleven-area checklist, severity and confirmed/suspected rating | |
+| `release-operations` | authorization and context checks, pre-flight checklist, rollback triggers and point of no return | release plan |
+| `software-research` | evidence sources, fact vs inference, RICE/ICE ranking, measurable outcomes | research report |
+
 Both clients use native project-scoped discovery. [Codex agents](https://learn.chatgpt.com/docs/agent-configuration/subagents) · [Codex skills](https://learn.chatgpt.com/docs/build-skills) · [Claude Code agents](https://code.claude.com/docs/en/sub-agents) · [Claude Code skills](https://code.claude.com/docs/en/skills)
 
 ## Maintain the definitions
 
-Edit agent instructions in `.codex/agents/` and skills in `.agents/skills/`. Use Python 3.11 or later to regenerate the native Claude Code files, then commit both sets. The sync command translates skill invocations and agent aliases to Claude Code conventions.
+Edit agent instructions in `.codex/agents/` and skills in `.agents/skills/`, including each skill's `references/` folder. Use Python 3.11 or later (or an older Python with `pip install tomli`) to regenerate the native Claude Code files, then commit both sets. The sync command copies whole skill folders and translates skill invocations and agent aliases to Claude Code conventions.
 
 ```sh
 python3 sync_claude.py
